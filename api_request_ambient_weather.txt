@@ -1,0 +1,36 @@
+
+-- ambientweather request
+
+https://rt.ambientweather.net/v1/devices/?apiKey=93ca3aa560044e718ebfc460076f398b46a3aa1b08ac494dab0d23c4880cd8bb&applicationKey=2fb795d737224e0383aa41a36884006e1c478f63689f44bfbd94971162bc3f0a
+
+
+ "macAddress": "30:83:98:A5:4C:08",
+ "lastData": {
+            "dateutc": 1757634600000,
+            "tempf": 73.6,
+            "humidity": 83,
+            "windspeedmph": 0,
+            "windgustmph": 0,
+            "maxdailygust": 11.41,
+            "winddir": 169,
+            "uv": 0,
+            "solarradiation": 5.67,
+            "hourlyrainin": 0,
+            "dailyrainin": 0,
+            "weeklyrainin": 0.01,
+            "monthlyrainin": 1.99,
+            "totalrainin": 122.705,
+            "battout": 1,
+            "tempinf": 84,
+            "humidityin": 58,
+            "baromrelin": 30.002,
+            "baromabsin": 29.362,
+            "batt_co2": 1,
+            "feelsLike": 74.56,
+            "dewPoint": 68.11,
+            "feelsLikein": 87,
+            "dewPointin": 67.6,
+            "lastRain": "2025-09-07T13:15:00.000Z",
+            "tz": "America/Chicago",
+            "date": "2025-09-11T23:50:00.000Z"
+        },

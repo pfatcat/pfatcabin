@@ -1,0 +1,93 @@
+@using OffGridCabin.Models
+
+<div class="card h-100 @GetCardClass()">
+    <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-thermometer-half me-2"></i>
+                @Title
+            </h5>
+            @if (!string.IsNullOrEmpty(Data?.ErrorMessage))
+            {
+                <span class="badge bg-danger">Error</span>
+            }
+            else if (Data?.IsDataValid == true)
+            {
+                <span class="badge bg-success">Live</span>
+            }
+        </div>
+        
+        <div class="flex-grow-1 d-flex flex-column justify-content-center">
+            @if (Data?.IsDataValid == true)
+            {
+                <div class="temperature-display text-center">
+                    <div class="temperature-value">
+                        @Temperature.ToString("F1")°@Data.TemperatureUnit
+                    </div>
+                    @if (ShowHumidity && Data.Humidity > 0)
+                    {
+                        <div class="humidity-value text-muted mt-2">
+                            <i class="bi bi-droplet me-1"></i>@Data.Humidity.ToString("F0")% humidity
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center text-muted">
+                    <i class="bi bi-exclamation-triangle fs-1"></i>
+                    <div class="mt-2">@(Data?.ErrorMessage ?? "No data available")</div>
+                </div>
+            }
+        </div>
+        
+        <div class="mt-auto">
+            <small class="text-muted">
+                <i class="bi bi-clock me-1"></i>
+                Last updated: @(Data?.LastUpdated.ToString("HH:mm:ss") ?? "Never")
+            </small>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public WeatherData? Data { get; set; }
+    [Parameter] public string Title { get; set; } = "Temperature";
+    [Parameter] public bool IsInside { get; set; } = false;
+    [Parameter] public bool ShowHumidity { get; set; } = false;
+
+    private double Temperature => IsInside ? (Data?.InsideTemperature ?? 0) : (Data?.OutsideTemperature ?? 0);
+
+    private string GetCardClass()
+    {
+        if (Data?.IsDataValid != true) return "border-danger";
+        
+        var temp = Temperature;
+        if (Data.TemperatureUnit == "C")
+        {
+            // Convert to Fahrenheit for consistent thresholds
+            temp = temp * 9 / 5 + 32;
+        }
+
+        if (IsInside)
+        {
+            return temp switch
+            {
+                >= 68 and <= 75 => "border-success",
+                >= 65 and < 68 => "border-warning",
+                > 75 and <= 80 => "border-warning",
+                _ => "border-danger"
+            };
+        }
+        else
+        {
+            return temp switch
+            {
+                >= 32 and <= 85 => "border-success",
+                >= 20 and < 32 => "border-warning",
+                > 85 and <= 95 => "border-warning",
+                _ => "border-danger"
+            };
+        }
+    }
+}

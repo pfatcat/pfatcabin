@@ -1,0 +1,96 @@
+@using OffGridCabin.Models
+
+<div class="status-indicator d-flex align-items-center">
+    <div class="status-dot me-2 @GetStatusClass()"></div>
+    <span class="status-text">@GetStatusText()</span>
+    @if (ShowLastUpdate)
+    {
+        <small class="text-muted ms-2">
+            (@GetLastUpdateText())
+        </small>
+    }
+</div>
+
+@code {
+    [Parameter] public WeatherData? WeatherData { get; set; }
+    [Parameter] public SolarData? SolarData { get; set; }
+    [Parameter] public bool ShowLastUpdate { get; set; } = true;
+
+    private string GetStatusClass()
+    {
+        var weatherValid = WeatherData?.IsDataValid == true;
+        var solarValid = SolarData?.IsDataValid == true;
+
+        if (weatherValid && solarValid)
+        {
+            return "status-online";
+        }
+        else if (weatherValid || solarValid)
+        {
+            return "status-partial";
+        }
+        else
+        {
+            return "status-offline";
+        }
+    }
+
+    private string GetStatusText()
+    {
+        var weatherValid = WeatherData?.IsDataValid == true;
+        var solarValid = SolarData?.IsDataValid == true;
+
+        if (weatherValid && solarValid)
+        {
+            return "All Systems Online";
+        }
+        else if (weatherValid || solarValid)
+        {
+            return "Partial Data Available";
+        }
+        else
+        {
+            return "Systems Offline";
+        }
+    }
+
+    private string GetLastUpdateText()
+    {
+        var weatherTime = WeatherData?.LastUpdated;
+        var solarTime = SolarData?.LastUpdated;
+
+        DateTime? mostRecent = null;
+        
+        if (weatherTime.HasValue && solarTime.HasValue)
+        {
+            mostRecent = weatherTime > solarTime ? weatherTime : solarTime;
+        }
+        else if (weatherTime.HasValue)
+        {
+            mostRecent = weatherTime;
+        }
+        else if (solarTime.HasValue)
+        {
+            mostRecent = solarTime;
+        }
+
+        if (mostRecent.HasValue)
+        {
+            var elapsed = DateTime.Now - mostRecent.Value;
+            if (elapsed.TotalMinutes < 1)
+            {
+                return "Just now";
+            }
+            else if (elapsed.TotalMinutes < 60)
+            {
+                return $"{(int)elapsed.TotalMinutes}m ago";
+            }
+            else
+            {
+                return $"{(int)elapsed.TotalHours}h ago";
+            }
+        }
+
+        return "Never";
+    }
+}

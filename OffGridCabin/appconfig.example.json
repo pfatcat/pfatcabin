@@ -1,0 +1,17 @@
+{
+  "WeatherConfig": {
+    "ApiKey": "your_ambient_weather_api_key_here",
+    "ApplicationKey": "your_ambient_weather_application_key_here",
+    "BaseUrl": "https://rt.ambientweather.net/v1/devices",
+    "TargetMacAddress": "your_device_mac_address_here"
+  },
+  "SolarConfig": {
+    "AppId": "your_solarman_app_id_here",
+    "AppSecret": "your_solarman_app_secret_here",
+    "Email": "your_solarman_email_here",
+    "Password": "your_solarman_password_hash_here",
+    "DeviceSerialNumber": "your_device_serial_number_here",
+    "TokenUrl": "https://globalapi.solarmanpv.com/account/v1.0/token",
+    "CurrentDataUrl": "https://globalapi.solarmanpv.com/device/v1.0/currentData"
+  }
+}

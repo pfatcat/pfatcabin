@@ -1,0 +1,110 @@
+@using OffGridCabin.Models
+
+<div class="card h-100 @GetCardClass()">
+    <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="card-title mb-0">
+                <i class="@GetIcon() me-2"></i>
+                @Title
+            </h5>
+            @if (!string.IsNullOrEmpty(Data?.ErrorMessage))
+            {
+                <span class="badge bg-danger">Error</span>
+            }
+            else if (Data?.IsDataValid == true)
+            {
+                <span class="badge bg-success">Live</span>
+            }
+        </div>
+        
+        <div class="flex-grow-1 d-flex flex-column justify-content-center">
+            @if (Data?.IsDataValid == true)
+            {
+                <div class="solar-display text-center">
+                    @if (IsBattery)
+                    {
+                        <div class="battery-voltage">
+                            @Data.BatteryVoltage.ToString("F2")V
+                        </div>
+                        <div class="battery-status mt-2">
+                            <span class="badge bg-@GetStatusColor(Data.BatteryStatus)">
+                                @Data.BatteryStatus
+                            </span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="power-generation">
+                            @Data.PowerGeneration.ToString("F1")W
+                        </div>
+                        <div class="daily-energy text-muted mt-2">
+                            <small>Today: @Data.DailyEnergy.ToString("F1") kWh</small>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center text-muted">
+                    <i class="bi bi-exclamation-triangle fs-1"></i>
+                    <div class="mt-2">@(Data?.ErrorMessage ?? "No data available")</div>
+                </div>
+            }
+        </div>
+        
+        <div class="mt-auto">
+            <small class="text-muted">
+                <i class="bi bi-clock me-1"></i>
+                Last updated: @(Data?.LastUpdated.ToString("HH:mm:ss") ?? "Never")
+            </small>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public SolarData? Data { get; set; }
+    [Parameter] public string Title { get; set; } = "Solar";
+    [Parameter] public bool IsBattery { get; set; } = false;
+
+    private string GetIcon()
+    {
+        return IsBattery ? "bi bi-battery-half" : "bi bi-sun";
+    }
+
+    private string GetCardClass()
+    {
+        if (Data?.IsDataValid != true) return "border-danger";
+        
+        if (IsBattery)
+        {
+            return Data.BatteryStatus switch
+            {
+                "Good" => "border-success",
+                "Warning" => "border-warning",
+                "Critical" => "border-danger",
+                _ => "border-secondary"
+            };
+        }
+        else
+        {
+            var power = Data.PowerGeneration;
+            return power switch
+            {
+                >= 500 => "border-success",
+                >= 100 => "border-warning",
+                _ => "border-secondary"
+            };
+        }
+    }
+
+    private string GetStatusColor(string status)
+    {
+        return status switch
+        {
+            "Good" => "success",
+            "Warning" => "warning",
+            "Critical" => "danger",
+            _ => "secondary"
+        };
+    }
+}

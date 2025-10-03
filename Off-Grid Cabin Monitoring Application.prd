@@ -1,0 +1,292 @@
+# **Off-Grid Cabin Monitoring Application**
+
+## **Product Requirements Document (PRD)**
+
+### **Executive Summary**
+
+A web-based monitoring dashboard for an off-grid cabin that displays real-time environmental and solar power system data through a clean, responsive interface. The application will integrate with existing weather and solar power APIs to provide at-a-glance status information.
+
+### **Product Overview**
+
+**Product Name:** Cabin Monitor  
+ **Version:** 1.0 (MVP)  
+ **Target Platform:** Web (Firebase Hosting) with future iOS portability  
+ **Technology Stack:** Blazor Server/WebAssembly \+ Firebase
+
+### **Goals & Objectives**
+
+**Primary Goals:**
+
+* Provide real-time visibility into cabin environmental conditions  
+* Monitor solar power system performance and battery status  
+* Enable remote monitoring capabilities  
+* Create foundation for future mobile application
+
+**Success Metrics:**
+
+* Sub-3 second page load times  
+* 99% uptime on Firebase free tier  
+* Responsive design working on mobile/desktop  
+* Successful API integration with \<30 second data refresh
+
+### **User Stories & Requirements**
+
+#### **Core User Stories**
+
+**As a cabin owner, I want to:**
+
+* See current inside temperature so I can monitor comfort levels  
+* View outside temperature to understand weather conditions  
+* Check battery voltage to ensure adequate power reserves  
+* Monitor solar power generation to optimize energy usage  
+* Access this information remotely from any device  
+* **Control how frequently the data refreshes to balance timeliness with battery usage**  
+* **Save my preferred refresh rate settings**  
+* Have data refresh automatically without manual intervention
+
+#### **Functional Requirements**
+
+##### **MVP Features (Phase 1\)**
+
+**Dashboard Interface:**
+
+* Single-page application with 4 large, prominent cards  
+* Card 1: Inside Temperature (°F/°C toggle)  
+* Card 2: Outside Temperature (°F/°C toggle)  
+* Card 3: Battery Voltage (V)  
+* Card 4: Solar Power Generation (W)
+
+**Data Management:**
+
+* Integrate with 2 separate APIs for weather and solar data  
+* Auto-refresh data every 30 seconds  
+* Display last updated timestamp  
+* Handle API failures gracefully with error indicators  
+* Cache last known good values during outages
+
+**User Interface:**
+
+* Clean, minimalist design optimized for quick information consumption  
+* Large, readable fonts for outdoor/bright light viewing  
+* Color-coded status indicators (green/yellow/red for different ranges)  
+* Responsive design for mobile, tablet, and desktop  
+* Dark/light mode toggle
+
+#### **Non-Functional Requirements**
+
+**Performance:**
+
+* Initial page load: \<3 seconds  
+* API response handling: \<5 seconds timeout  
+* Memory usage: \<50MB typical  
+* Battery efficient for mobile viewing
+
+**Reliability:**
+
+* 99% uptime target on Firebase free tier  
+* Graceful degradation during API outages  
+* Error recovery without page refresh  
+* Offline indicator when APIs unavailable
+
+**Security:**
+
+* HTTPS only  
+* API keys stored as environment variables  
+* No user authentication required for MVP  
+* Rate limiting compliance with API providers
+
+**Scalability:**
+
+* Support for Firebase free tier limits (10GB/month bandwidth)  
+* Efficient API usage to stay within rate limits  
+* Prepared for future multi-cabin support
+
+### **Technical Architecture**
+
+#### **Recommended Technology Stack**
+
+**Frontend Framework:** Blazor WebAssembly
+
+* **Pros:** C\# throughout stack, excellent Firebase integration, easy iOS porting via .NET MAUI  
+* **Cons:** Larger initial download size
+
+**Alternative Stack:** Next.js \+ TypeScript
+
+* **Pros:** Smaller bundle size, excellent Firebase support, React Native for iOS  
+* **Cons:** Different language from C\# preference
+
+**Hosting:** Firebase Hosting (Free Tier)
+
+* 10GB/month bandwidth  
+* 1GB storage  
+* Custom domain support  
+* Global CDN
+
+**Database:** Firebase Firestore (for caching/logging)
+
+* Store recent readings for historical view (future)  
+* Cache API responses during outages  
+* Free tier: 50k reads/day, 20k writes/day
+
+#### **API Integration Strategy**
+
+**Weather API Integration:**
+
+* Primary: OpenWeatherMap API (free tier: 60 calls/minute)  
+* Fallback: WeatherAPI (free tier: 1M calls/month)  
+* Data points: Inside temp (sensor), Outside temp, humidity
+
+**Solar Power API Integration:**
+
+* Depends on solar system manufacturer  
+* Common options: SolarEdge, Enphase, or generic inverter API  
+* Data points: Battery voltage, current power generation, daily energy
+
+#### **Firebase Architecture**
+
+Project Structure:  
+├── firebase.json (hosting config)  
+├── public/  
+│   └── index.html  
+├── src/  
+│   ├── Components/  
+│   │   ├── WeatherCard.razor  
+│   │   ├── SolarCard.razor  
+│   │   └── StatusIndicator.razor  
+│   ├── Services/  
+│   │   ├── WeatherService.cs  
+│   │   ├── SolarService.cs  
+│   │   └── DataCacheService.cs  
+│   ├── Models/  
+│   │   ├── WeatherData.cs  
+│   │   └── SolarData.cs  
+│   └── Pages/  
+│       └── Dashboard.razor
+
+### **Implementation Plan**
+
+#### **Phase 1: MVP Development (4-6 weeks)**
+
+**Week 1-2: Setup & Foundation**
+
+* Firebase project setup  
+* Blazor WebAssembly project initialization  
+* API account setup and testing  
+* Basic responsive layout implementation
+
+**Week 3-4: Core Features**
+
+* Ambient Weather API service implementation  
+* Solar system API service implementation  
+* Dashboard cards development with real temperature data  
+* Device filtering by MAC address logic  
+* Error handling and caching  
+* Real-time data refresh with 30-second intervals
+
+**Week 5-6: Polish & Deploy**
+
+* UI/UX refinement  
+* Performance optimization  
+* Firebase deployment setup  
+* Testing and bug fixes
+
+#### **Phase 2: Future Enhancements**
+
+* Historical data charts  
+* Alerts and notifications  
+* Multi-device support  
+* iOS app using .NET MAUI  
+* User authentication  
+* Multiple cabin support
+
+### **Deployment Strategy**
+
+#### **Firebase Configuration**
+
+**Hosting Setup:**
+
+{  
+  "hosting": {  
+    "public": "wwwroot",  
+    "ignore": \["firebase.json", "\*\*/.\*", "\*\*/node\_modules/\*\*"\],  
+    "rewrites": \[{  
+      "source": "\*\*",  
+      "destination": "/index.html"  
+    }\]  
+  }  
+}
+
+**Environment Variables:**
+
+* `WEATHER_API_KEY`: Weather service API key  
+* `SOLAR_API_KEY`: Solar system API key  
+* `FIREBASE_CONFIG`: Firebase project configuration
+
+#### **iOS Portability Strategy**
+
+**Using .NET MAUI:**
+
+* Shared business logic and services  
+* Platform-specific UI adaptations  
+* Native performance with C\# codebase  
+* Reuse existing Blazor components where possible
+
+### **Risk Assessment**
+
+#### **Technical Risks**
+
+**High Impact:**
+
+* API rate limiting: Mitigate with caching and efficient polling  
+* Firebase free tier limits: Monitor usage, implement data retention policies  
+* Solar system API availability: Research backup options, implement graceful fallbacks
+
+**Medium Impact:**
+
+* Blazor bundle size: Consider server-side Blazor for better initial load  
+* Battery drain on mobile: Implement smart refresh intervals  
+* Network connectivity at cabin: Add offline mode support
+
+#### **Mitigation Strategies**
+
+* Implement comprehensive error handling  
+* Create API abstraction layer for easy provider switching  
+* Use Progressive Web App (PWA) features for offline capability  
+* Monitor Firebase usage via dashboard alerts
+
+### **Success Criteria & KPIs**
+
+**Technical KPIs:**
+
+* Use .NET 9 with the 9.0.305 SDK  
+* Page load time: \<3 seconds  
+* API response time: \<2 seconds  
+* Uptime: \>99%  
+* Mobile responsiveness score: \>95
+
+**User Experience KPIs:**
+
+* Data accuracy: 99%+  
+* Refresh reliability: \>98%  
+* Cross-browser compatibility  
+* Mobile usability score: \>4.5/5
+
+### **Budget Considerations**
+
+**Development Costs:**
+
+* Firebase: Free tier (sufficient for MVP)  
+* API costs: \~$0-20/month depending on usage  
+* Domain registration: \~$12/year (optional)  
+* Development time: 40-60 hours
+
+**Ongoing Operational Costs:**
+
+* Minimal operational costs on free tiers  
+* Potential upgrade to Firebase Blaze plan if usage grows  
+* API tier upgrades if monitoring frequency increases
+
+### **Conclusion**
+
+This PRD outlines a focused MVP that addresses the core need for remote cabin monitoring while establishing a foundation for future enhancements. The Blazor \+ Firebase combination provides excellent alignment with your C\# preference while offering straightforward iOS portability and cost-effective hosting.
+

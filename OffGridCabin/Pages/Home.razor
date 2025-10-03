@@ -1,0 +1,267 @@
+﻿@page "/"
+@using OffGridCabin.Models
+@using OffGridCabin.Services
+@using OffGridCabin.Components
+@inject WeatherService WeatherService
+@inject SolarService SolarService
+@inject DataCacheService CacheService
+@inject IJSRuntime JSRuntime
+@implements IDisposable
+
+<PageTitle>Cabin Monitor</PageTitle>
+
+<div class="dashboard-container">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="dashboard-title mb-0">
+                    <i class="bi bi-house me-2"></i>
+                    Off-Grid Cabin Monitor
+                </h1>
+                <div class="d-flex align-items-center gap-3">
+                    <StatusIndicator WeatherData="@_weatherData" SolarData="@_solarData" />
+                    <div class="theme-toggle">
+                        <button class="btn btn-outline-secondary btn-sm" @onclick="ToggleTheme">
+                            <i class="bi @(_isDarkMode ? "bi-sun" : "bi-moon")"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            <label class="form-label">Refresh Interval</label>
+                            <select class="form-select" @onchange="OnRefreshIntervalChanged">
+                                <option value="10" selected="@(_refreshInterval == 10)">10 seconds</option>
+                                <option value="30" selected="@(_refreshInterval == 30)">30 seconds</option>
+                                <option value="60" selected="@(_refreshInterval == 60)">1 minute</option>
+                                <option value="300" selected="@(_refreshInterval == 300)">5 minutes</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Temperature Unit</label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="tempUnit" id="fahrenheit" 
+                                       checked="@(_temperatureUnit == "F")" @onchange="@(() => SetTemperatureUnit("F"))">
+                                <label class="btn btn-outline-primary" for="fahrenheit">°F</label>
+                                
+                                <input type="radio" class="btn-check" name="tempUnit" id="celsius" 
+                                       checked="@(_temperatureUnit == "C")" @onchange="@(() => SetTemperatureUnit("C"))">
+                                <label class="btn btn-outline-primary" for="celsius">°C</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Actions</label>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-primary btn-sm" @onclick="RefreshData" disabled="@_isLoading">
+                                    <i class="bi @(_isLoading ? "bi-arrow-clockwise spin" : "bi-arrow-clockwise") me-1"></i>
+                                    Refresh
+                                </button>
+                                <button class="btn btn-secondary btn-sm" @onclick="ClearCache">
+                                    <i class="bi bi-trash me-1"></i>
+                                    Clear Cache
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Cards -->
+    <div class="row g-4">
+        <div class="col-lg-3 col-md-6">
+            <WeatherCard Data="@_weatherData" Title="Inside Temperature" IsInside="true" />
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <WeatherCard Data="@_weatherData" Title="Outside Temperature" IsInside="false" ShowHumidity="true" />
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <SolarCard Data="@_solarData" Title="Battery Voltage" IsBattery="true" />
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <SolarCard Data="@_solarData" Title="Solar Power" IsBattery="false" />
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="text-center text-muted">
+                <small>
+                    Last system refresh: @(_lastRefresh?.ToString("yyyy-MM-dd HH:mm:ss") ?? "Never") |
+                    Auto-refresh: @(_refreshInterval)s |
+                    Next refresh in: @_countdown s
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private WeatherData? _weatherData;
+    private SolarData? _solarData;
+    private Timer? _refreshTimer;
+    private Timer? _countdownTimer;
+    private int _refreshInterval = 30;
+    private string _temperatureUnit = "F";
+    private bool _isDarkMode = false;
+    private bool _isLoading = false;
+    private DateTime? _lastRefresh;
+    private int _countdown = 30;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+        StartRefreshTimer();
+        StartCountdownTimer();
+    }
+
+    private async Task LoadData()
+    {
+        _isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            // Try to get cached data first
+            _weatherData = CacheService.GetCachedWeatherData();
+            _solarData = CacheService.GetCachedSolarData();
+
+            // If no cached data or cache is stale, fetch new data
+            if (_weatherData == null || _solarData == null)
+            {
+                var weatherTask = WeatherService.GetWeatherDataAsync();
+                var solarTask = SolarService.GetSolarDataAsync();
+
+                await Task.WhenAll(weatherTask, solarTask);
+
+                _weatherData = await weatherTask;
+                _solarData = await solarTask;
+
+                // Cache the new data
+                CacheService.CacheWeatherData(_weatherData);
+                CacheService.CacheSolarData(_solarData);
+            }
+
+            // Convert temperature units if needed
+            if (_temperatureUnit == "C" && _weatherData?.TemperatureUnit == "F")
+            {
+                _weatherData.InsideTemperature = (_weatherData.InsideTemperature - 32) * 5 / 9;
+                _weatherData.OutsideTemperature = (_weatherData.OutsideTemperature - 32) * 5 / 9;
+                _weatherData.TemperatureUnit = "C";
+            }
+            else if (_temperatureUnit == "F" && _weatherData?.TemperatureUnit == "C")
+            {
+                _weatherData.InsideTemperature = _weatherData.InsideTemperature * 9 / 5 + 32;
+                _weatherData.OutsideTemperature = _weatherData.OutsideTemperature * 9 / 5 + 32;
+                _weatherData.TemperatureUnit = "F";
+            }
+
+            _lastRefresh = DateTime.Now;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading data: {ex.Message}");
+        }
+        finally
+        {
+            _isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private void StartRefreshTimer()
+    {
+        _refreshTimer?.Dispose();
+        _refreshTimer = new Timer(async _ =>
+        {
+            await InvokeAsync(async () =>
+            {
+                await LoadData();
+                ResetCountdown();
+            });
+        }, null, TimeSpan.FromSeconds(_refreshInterval), TimeSpan.FromSeconds(_refreshInterval));
+    }
+
+    private void StartCountdownTimer()
+    {
+        _countdownTimer?.Dispose();
+        _countdownTimer = new Timer(async _ =>
+        {
+            await InvokeAsync(() =>
+            {
+                _countdown--;
+                if (_countdown <= 0)
+                {
+                    ResetCountdown();
+                }
+                StateHasChanged();
+            });
+        }, null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+    }
+
+    private void ResetCountdown()
+    {
+        _countdown = _refreshInterval;
+    }
+
+    private async Task OnRefreshIntervalChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int newInterval))
+        {
+            _refreshInterval = newInterval;
+            ResetCountdown();
+            StartRefreshTimer();
+            
+            // Save to local storage
+            await JSRuntime.InvokeVoidAsync("localStorage.setItem", "refreshInterval", newInterval.ToString());
+        }
+    }
+
+    private async Task SetTemperatureUnit(string unit)
+    {
+        _temperatureUnit = unit;
+        await LoadData(); // Reload to convert temperatures
+        
+        // Save to local storage
+        await JSRuntime.InvokeVoidAsync("localStorage.setItem", "temperatureUnit", unit);
+    }
+
+    private async Task ToggleTheme()
+    {
+        _isDarkMode = !_isDarkMode;
+        var theme = _isDarkMode ? "dark" : "light";
+        await JSRuntime.InvokeVoidAsync("document.documentElement.setAttribute", "data-bs-theme", theme);
+        await JSRuntime.InvokeVoidAsync("localStorage.setItem", "theme", theme);
+    }
+
+    private async Task RefreshData()
+    {
+        await LoadData();
+        ResetCountdown();
+    }
+
+    private void ClearCache()
+    {
+        CacheService.ClearCache();
+        _weatherData = null;
+        _solarData = null;
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        _refreshTimer?.Dispose();
+        _countdownTimer?.Dispose();
+    }
+}

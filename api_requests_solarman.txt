@@ -1,0 +1,405 @@
+--SOLAR MAN
+API ID：3124071765501796
+
+API Secret:  a5e36069d44c61c416768856be786889
+
+Plz refer to this link for interface documentation: https://doc.solarmanpv.com/  
+
+You can change language in the top left corner.
+
+
+curl --location --request POST 'https://globalapi.solarmanpv.com/account/v1.0/token?appId=3124071765501796&language=en' \
+--header 'Content-Type: application/json' \
+--header 'Cookie: acw_tc=0a0ca8f017589220107836916e601a38da2d8c79df5c6439351ab6943be8a8' \
+--data-raw '{
+	"appSecret": "a5e36069d44c61c416768856be786889",
+	"email": "chuckpfaff@bellsouth.net",
+	"password": "4ab96ca8feaa2831fabf38d1349f70472011a1e546ad6af41f3efef987f09739"
+}'
+
+response:
+{
+    "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX25hbWUiOiIwX2NodWNrcGZhZmZAYmVsbHNvdXRoLm5ldF8yIiwibW9kaWZ5X3Bhc3N3b3JkIjoxLCJzY29wZSI6WyJhbGwiXSwiZGV0YWlsIjp7Im9yZ2FuaXphdGlvbklkIjowLCJ0b3BHcm91cElkIjpudWxsLCJncm91cElkIjpudWxsLCJyb2xlSWQiOi0xLCJ1c2VySWQiOjE1NTI0ODQ5LCJ2ZXJzaW9uIjoxMDAwLCJpZGVudGlmaWVyIjoiY2h1Y2twZmFmZkBiZWxsc291dGgubmV0IiwiaWRlbnRpdHlUeXBlIjoyLCJtZGMiOiJGT1JFSUdOXzEiLCJhcHBJZCI6IjMxMjQwNzE3NjU1MDE3OTYifSwiZXhwIjoxNzY0MTA2MDEwLCJtZGMiOiJGT1JFSUdOXzEiLCJhdXRob3JpdGllcyI6WyJhbGwiXSwianRpIjoiYTE4OWQ1NjUtNmJjYy00NzQ3LWExOTQtZTE4ZDBjMTU5ZmU0IiwiY2xpZW50X2lkIjoidGVzdCJ9.hUbELsfijtmFdH9MgivsAOANqv5xN6fu9wPzA9GnrahtRWh0vCJtetNKOmHCpYnSyGOKMlS0UVYL7gzLhuVyuYK0-uPM2MrI4_30qp3rGbelBW-sJoT31ChxmsiBgH9ERPWd26DXx-Yc3K7kAlmrfVHflY7lttDLYJCzFUPfLH9_6iTFMV6op2tpuAwF-D17iMbWASZ2RG7rpGPYw39DjV7dHmdJsahbxrJbbP2P-0qbeFW23mGZ7kWcrVLdMgHC71yGSb0ybvaqjufBxlZqbqheIR_VEtTxyAB9WDP3SeUOiqjs30BGzv8RhTMm3urb8kdJQ8MDorn2i6yqNLXs0A",
+    "token_type": "bearer",
+    "refresh_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX25hbWUiOiIwX2NodWNrcGZhZmZAYmVsbHNvdXRoLm5ldF8yIiwibW9kaWZ5X3Bhc3N3b3JkIjoxLCJzY29wZSI6WyJhbGwiXSwiYXRpIjoiYTE4OWQ1NjUtNmJjYy00NzQ3LWExOTQtZTE4ZDBjMTU5ZmU0IiwiZGV0YWlsIjp7Im9yZ2FuaXphdGlvbklkIjowLCJ0b3BHcm91cElkIjpudWxsLCJncm91cElkIjpudWxsLCJyb2xlSWQiOi0xLCJ1c2VySWQiOjE1NTI0ODQ5LCJ2ZXJzaW9uIjoxMDAwLCJpZGVudGlmaWVyIjoiY2h1Y2twZmFmZkBiZWxsc291dGgubmV0IiwiaWRlbnRpdHlUeXBlIjoyLCJtZGMiOiJGT1JFSUdOXzEiLCJhcHBJZCI6IjMxMjQwNzE3NjU1MDE3OTYifSwibWRjIjoiRk9SRUlHTl8xIiwiYXV0aG9yaXRpZXMiOlsiYWxsIl0sImp0aSI6Ijk1MzAzMWM4LTcyMGItNDMyYi05ZGY4LTNhMTRlYWE1MTRlNiIsImNsaWVudF9pZCI6InRlc3QifQ.a6xHtEtxitPIRIlX0o23Ruc1_ctiyt110c-UDbCmOfAmp181TF69BJJnf1E_CYgRnB4IlNJglRDjR0Xe-I4Adsq91z8re1bh8CzBsGtUldqMpRSLr-nN-INi3sdcTeD5V0lVB3qOFbplRA2f3yoBFa1ShPR36WRoIcuN617d2-3wO2svrt0pRhW8dV-idZEHND0XauFve1Cl8pBLLHjHgAcaiqdxCh6jrlbuGNV8PvEZkRjbNhNJQH2_gNRswWjiRa0grzOLZiXK8MZT1nxW-qOjb9ci0YokQXv-zAkKiuQ7Lucpg8DOIHspdZfecMEK3pqdUldss5elV-979-wdRg",
+    "expires_in": "5183999",
+    "scope": null,
+    "uid": 15524849,
+    "code": null,
+    "msg": null,
+    "success": true,
+    "requestId": "4f92618e2660a43dbb0202fb5c96a0e3"
+}
+
+device info curl:
+
+curl --location --request POST 'https://globalapi.solarmanpv.com/device/v1.0/currentData?language=en' \
+--header 'Content-Type: application/json' \
+--header 'Authorization: bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX25hbWUiOiIwX2NodWNrcGZhZmZAYmVsbHNvdXRoLm5ldF8yIiwibW9kaWZ5X3Bhc3N3b3JkIjoxLCJzY29wZSI6WyJhbGwiXSwiZGV0YWlsIjp7Im9yZ2FuaXphdGlvbklkIjowLCJ0b3BHcm91cElkIjpudWxsLCJncm91cElkIjpudWxsLCJyb2xlSWQiOi0xLCJ1c2VySWQiOjE1NTI0ODQ5LCJ2ZXJzaW9uIjoxMDAwLCJpZGVudGlmaWVyIjoiY2h1Y2twZmFmZkBiZWxsc291dGgubmV0IiwiaWRlbnRpdHlUeXBlIjoyLCJtZGMiOiJGT1JFSUdOXzEiLCJhcHBJZCI6IjMxMjQwNzE3NjU1MDE3OTYifSwiZXhwIjoxNzY0MTA2MDEwLCJtZGMiOiJGT1JFSUdOXzEiLCJhdXRob3JpdGllcyI6WyJhbGwiXSwianRpIjoiYTE4OWQ1NjUtNmJjYy00NzQ3LWExOTQtZTE4ZDBjMTU5ZmU0IiwiY2xpZW50X2lkIjoidGVzdCJ9.hUbELsfijtmFdH9MgivsAOANqv5xN6fu9wPzA9GnrahtRWh0vCJtetNKOmHCpYnSyGOKMlS0UVYL7gzLhuVyuYK0-uPM2MrI4_30qp3rGbelBW-sJoT31ChxmsiBgH9ERPWd26DXx-Yc3K7kAlmrfVHflY7lttDLYJCzFUPfLH9_6iTFMV6op2tpuAwF-D17iMbWASZ2RG7rpGPYw39DjV7dHmdJsahbxrJbbP2P-0qbeFW23mGZ7kWcrVLdMgHC71yGSb0ybvaqjufBxlZqbqheIR_VEtTxyAB9WDP3SeUOiqjs30BGzv8RhTMm3urb8kdJQ8MDorn2i6yqNLXs0A    ' \
+--header 'Cookie: acw_tc=0a0ca8df17589384498116585e50ed37d8a99282458683afadca329c9ce46e' \
+--data-raw '{
+  "deviceSn": "SR-2412070098-301691"
+}'
+
+response:
+{
+    "deviceId": 250619759,
+    "deviceSn": "SR-2412070098-301691",
+    "deviceType": "INVERTER",
+    "deviceState": 3,
+    "collectionTime": 1757634665,
+    "dataList": [
+        {
+            "name": "SN",
+            "key": "SN1",
+            "value": "SR-2412070098-301691",
+            "unit": null
+        },
+        {
+            "key": "DEV_NM1",
+            "value": "23",
+            "unit": null,
+            "name": "Product Name"
+        },
+        {
+            "value": "450",
+            "unit": "V",
+            "name": "PV Open Circuit Voltage",
+            "key": "PV_O_C_V"
+        },
+        {
+            "unit": "A",
+            "name": "PV Maximum Charging Current",
+            "key": "PV_M_C_C",
+            "value": "80"
+        },
+        {
+            "key": "P_ro2",
+            "value": "3000.00",
+            "unit": "W",
+            "name": "Rated Output Power"
+        },
+        {
+            "name": "BMS Version1",
+            "key": "BV2",
+            "value": "V0.00",
+            "unit": null
+        },
+        {
+            "name": "BMS Version2",
+            "key": "BV3",
+            "value": "V1.05",
+            "unit": null
+        },
+        {
+            "name": "Software Version Number 1",
+            "key": "S_V_N_1",
+            "value": "V6.78.004",
+            "unit": null
+        },
+        {
+            "value": "V0.00",
+            "unit": null,
+            "name": "Software Version Number 2",
+            "key": "S_V_N_2"
+        },
+        {
+            "key": "S_V_N_3",
+            "value": "V2.00",
+            "unit": null,
+            "name": "Software Version Number 3"
+        },
+        {
+            "key": "S_V_N_4",
+            "value": "V2.03",
+            "unit": null,
+            "name": "Software Version Number 4"
+        },
+        {
+            "key": "DV1",
+            "value": "110.00",
+            "unit": "V",
+            "name": "DC Voltage PV1"
+        },
+        {
+            "unit": "A",
+            "name": "DC Current PV1",
+            "key": "DC1",
+            "value": "0.00"
+        },
+        {
+            "key": "DP1",
+            "value": "0",
+            "unit": "W",
+            "name": "DC Power PV1"
+        },
+        {
+            "key": "AV1",
+            "value": "120.20",
+            "unit": "V",
+            "name": "AC Voltage R/U/A"
+        },
+        {
+            "name": "AC Current R/U/A",
+            "key": "AC1",
+            "value": "1.40",
+            "unit": "A"
+        },
+        {
+            "value": "59.99",
+            "unit": "Hz",
+            "name": "AC Output Frequency R",
+            "key": "A_Fo1"
+        },
+        {
+            "value": "13.00",
+            "unit": "kWh",
+            "name": "Daily PV Power Generation",
+            "key": "PVDE"
+        },
+        {
+            "name": "Bus Voltage",
+            "key": "BUS_VOL",
+            "value": "372.10",
+            "unit": "V"
+        },
+        {
+            "unit": "kWh",
+            "name": "PV Cumulative Power Generation",
+            "key": "PV_C_P_G",
+            "value": "99.10"
+        },
+        {
+            "name": "Total Charging Power (PV + Mains)",
+            "key": "TCP",
+            "value": "0",
+            "unit": "W"
+        },
+        {
+            "key": "2255",
+            "value": "0.00",
+            "unit": "kWh",
+            "name": "Daily generator output"
+        },
+        {
+            "value": "0.00",
+            "unit": "kWh",
+            "name": "Total generator output",
+            "key": "2256"
+        },
+        {
+            "name": "Grid Frequency",
+            "key": "PG_F1",
+            "value": "0.00",
+            "unit": "Hz"
+        },
+        {
+            "key": "GRID_A_A_P",
+            "value": "0",
+            "unit": "W",
+            "name": "Grid A phase active power"
+        },
+        {
+            "name": "Grid B phase active power",
+            "key": "GRID_B_A_P",
+            "value": "0",
+            "unit": "W"
+        },
+        {
+            "key": "GRID_C_A_P",
+            "value": "0",
+            "unit": "W",
+            "name": "Grid C phase active power"
+        },
+        {
+            "key": "E_B_D",
+            "value": "0.00",
+            "unit": "kWh",
+            "name": "Daily Energy Buy"
+        },
+        {
+            "key": "E_B_TO",
+            "value": "0.00",
+            "unit": "kWh",
+            "name": "Total Energy Buy"
+        },
+        {
+            "key": "GRID_C_T",
+            "value": "0.00",
+            "unit": "kWh",
+            "name": "Total Grid Connection"
+        },
+        {
+            "key": "GRID_V",
+            "value": "0.00",
+            "unit": "V",
+            "name": "Grid Voltage"
+        },
+        {
+            "key": "GRID_C",
+            "value": "0.00",
+            "unit": "A",
+            "name": "Grid Current"
+        },
+        {
+            "name": "Battery Charging Of The Day By Utility Grid (Ah)",
+            "key": "C_U_P_D",
+            "value": "0",
+            "unit": "AH"
+        },
+        {
+            "unit": "kWh",
+            "name": "Cumulative Charge Of Utility Power",
+            "key": "C_U_P_T",
+            "value": "0.00"
+        },
+        {
+            "key": "S_A_C_Day",
+            "value": "0.00",
+            "unit": "kWh",
+            "name": "Share the amount of charge on the same day"
+        },
+        {
+            "value": "0.00",
+            "unit": "W",
+            "name": "Mains Charging Power",
+            "key": "M_C_P"
+        },
+        {
+            "key": "C_U_P_T1",
+            "value": "0",
+            "unit": "AH",
+            "name": "Total charging amount of mains"
+        },
+        {
+            "key": "CONSUM_C",
+            "value": "0.20",
+            "unit": "A",
+            "name": "Consumption Current"
+        },
+        {
+            "name": "Load Power-Local",
+            "key": "LOAD_POWER_LOC",
+            "value": "0",
+            "unit": "W"
+        },
+        {
+            "value": "0",
+            "unit": "%",
+            "name": "Inverter Load Percentage",
+            "key": "INV_lo_pct1"
+        },
+        {
+            "key": "E_Suse_t1",
+            "value": "0",
+            "unit": "VA",
+            "name": "Total Consumption Apparent Power"
+        },
+        {
+            "key": "Et_use1",
+            "value": "75.50",
+            "unit": "kWh",
+            "name": "Cumulative Consumption"
+        },
+        {
+            "key": "Etdy_use1",
+            "value": "14.40",
+            "unit": "kWh",
+            "name": "Daily Consumption"
+        },
+        {
+            "name": "Battery Voltage",
+            "key": "B_V1",
+            "value": "29.80",
+            "unit": "V"
+        },
+        {
+            "key": "B_C1",
+            "value": "2.30",
+            "unit": "A",
+            "name": "Battery Current"
+        },
+        {
+            "name": "SoC",
+            "key": "B_left_cap1",
+            "value": "68",
+            "unit": "%"
+        },
+        {
+            "key": "t_cg_n1",
+            "value": "80.11",
+            "unit": "kWh",
+            "name": "Total Charging Energy"
+        },
+        {
+            "key": "t_dcg_n1",
+            "value": "18.62",
+            "unit": "kWh",
+            "name": "Total Discharging Energy"
+        },
+        {
+            "key": "Etdy_cg1",
+            "value": "2.71",
+            "unit": "kWh",
+            "name": "Daily Charging Energy"
+        },
+        {
+            "value": "2.35",
+            "unit": "kWh",
+            "name": "Daily Discharging Energy",
+            "key": "Etdy_dcg1"
+        },
+        {
+            "key": "B_C_H_D",
+            "value": "113",
+            "unit": "AH",
+            "name": "Battery Charging Of The Day (Ah)"
+        },
+        {
+            "unit": "AH",
+            "name": "Battery Discharging Of The Day (Ah)",
+            "key": "B_D_H_D",
+            "value": "98"
+        },
+        {
+            "key": "B_C_H_T",
+            "value": "3338",
+            "unit": "AH",
+            "name": "Cumulative Data Of Battery Charging (Ah)"
+        },
+        {
+            "name": "Cumulative Data Of Battery Discharging (Ah)",
+            "key": "B_D_H_T",
+            "value": "776",
+            "unit": "AH"
+        },
+        {
+            "key": "RT_I",
+            "value": "44.60",
+            "unit": "℃",
+            "name": "Inverter radiator temperature"
+        },
+        {
+            "key": "T_TFM1",
+            "value": "48.80",
+            "unit": "℃",
+            "name": "Temperature- Transformer"
+        },
+        {
+            "name": "Radiator Temperature",
+            "key": "T_RDT1",
+            "value": "36.50",
+            "unit": "℃"
+        },
+        {
+            "name": "Inverter status",
+            "key": "INV_ST1",
+            "value": "Inverter operation",
+            "unit": null
+        }
+    ],
+    "requestId": "d85c0edfdd54f9e8dc0618ba65b65c3b",
+    "code": null,
+    "msg": null,
+    "success": true
+}
