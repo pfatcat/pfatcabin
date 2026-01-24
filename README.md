@@ -90,7 +90,7 @@ OffGridCabin/
    dotnet run
    ```
 
-4. Open your browser to the URL shown in the terminal (typically `https://localhost:5001`)
+4. Open **http://localhost:8080** in your browser (the app binds to `0.0.0.0:8080` for Docker/Cloud Run; use `localhost` when running locally)
 
 ## Configuration
 

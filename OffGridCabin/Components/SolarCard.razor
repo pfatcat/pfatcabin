@@ -23,12 +23,12 @@
                 <div class="solar-display text-center">
                     @if (IsBattery)
                     {
-                        <div class="battery-voltage">
-                            @Data.BatteryVoltage.ToString("F2")V
+                        <div class="battery-voltage @GetBatteryPercentageClass()">
+                            @Data.BatteryVoltage.ToString("F2")V <span class="small">(@GetBatteryPercentage()%)</span>
                         </div>
                         <div class="battery-status mt-2">
-                            <span class="badge bg-@GetStatusColor(Data.BatteryStatus)">
-                                @Data.BatteryStatus
+                            <span class="badge bg-@GetStatusColor(GetBatteryStatusLabel())">
+                                @GetBatteryStatusLabel()
                             </span>
                         </div>
                     }
@@ -76,7 +76,8 @@
         
         if (IsBattery)
         {
-            return Data.BatteryStatus switch
+            var label = GetBatteryStatusLabel();
+            return label switch
             {
                 "Good" => "border-success",
                 "Warning" => "border-warning",
@@ -105,5 +106,28 @@
             "Critical" => "danger",
             _ => "secondary"
         };
+    }
+
+    // 31.9V = 100%, 24.9V = 0%; linear scale, clamped
+    private int GetBatteryPercentage()
+    {
+        if (Data?.IsDataValid != true) return 0;
+        const double vMin = 24.9, vMax = 31.9;
+        var pct = (Data.BatteryVoltage - vMin) / (vMax - vMin) * 100.0;
+        return (int)Math.Clamp(Math.Round(pct), 0, 100);
+    }
+
+    // >60% success, 15–60% warning, <15% danger
+    private string GetBatteryPercentageClass()
+    {
+        var pct = GetBatteryPercentage();
+        return pct > 60 ? "battery-pct-high" : pct >= 15 ? "battery-pct-mid" : "battery-pct-low";
+    }
+
+    // Same thresholds as voltage color: >60% Good, 15–60% Warning, <15% Critical
+    private string GetBatteryStatusLabel()
+    {
+        var pct = GetBatteryPercentage();
+        return pct > 60 ? "Good" : pct >= 15 ? "Warning" : "Critical";
     }
 }
