@@ -100,7 +100,7 @@ public class SolarService
                         PowerGeneration = pvPower,
                         DailyEnergy = dailyPvGeneration,
                         BatteryStatus = batteryStatus,
-                        LastUpdated = DateTimeOffset.FromUnixTimeSeconds(collectionTime).DateTime,
+                        LastUpdated = DateTimeOffset.FromUnixTimeSeconds(collectionTime).UtcDateTime,
                         IsDataValid = true
                     };
 
