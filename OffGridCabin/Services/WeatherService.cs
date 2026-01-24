@@ -1,4 +1,5 @@
 using OffGridCabin.Models;
+using System.Globalization;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 
@@ -79,9 +80,11 @@ public class WeatherService
                         
                         TemperatureUnit = "F", // Ambient Weather returns Fahrenheit
                         
-                        // Parse the date from the API
-                        LastUpdated = lastData.TryGetProperty("date", out var date) ? 
-                            DateTime.Parse(date.GetString() ?? DateTime.Now.ToString()) : DateTime.Now,
+                        // Parse the date from the API (UTC per Ambient Weather)
+                        LastUpdated = lastData.TryGetProperty("date", out var date) &&
+                            DateTime.TryParse(date.GetString(), null, DateTimeStyles.RoundtripKind, out var parsed)
+                            ? parsed
+                            : DateTime.UtcNow,
                         
                         IsDataValid = true
                     };

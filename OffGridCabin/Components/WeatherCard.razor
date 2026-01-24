@@ -41,10 +41,9 @@
             }
         </div>
         
-        <div class="mt-auto">
+        <div class="mt-auto last-updated-block">
             <small class="text-muted">
-                <i class="bi bi-clock me-1"></i>
-                Last updated: @(Data?.LastUpdated.ToString("HH:mm:ss") ?? "Never")
+                Last updated: @(Data != null ? DateTimeFormatHelper.FormatForDisplay(Data.LastUpdated) : "Never")
             </small>
         </div>
     </div>
