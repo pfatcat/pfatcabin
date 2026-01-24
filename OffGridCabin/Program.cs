@@ -3,9 +3,10 @@ using OffGridCabin.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Cloud Run sets PORT; listen on 0.0.0.0 so the container accepts external traffic
+// Cloud Run sets PORT; listen on 0.0.0.0 so the container accepts external traffic. In Development, use localhost so the log shows http://localhost:8080.
 var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
-builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+var url = builder.Environment.IsDevelopment() ? $"http://localhost:{port}" : $"http://0.0.0.0:{port}";
+builder.WebHost.UseUrls(url);
 
 // Configure: appconfig.json first (base/placeholders), then env vars so Cloud Run vars override
 builder.Configuration.AddJsonFile("appconfig.json", optional: false, reloadOnChange: true);
@@ -37,7 +38,8 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+    app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
