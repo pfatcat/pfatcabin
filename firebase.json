@@ -1,0 +1,9 @@
+{
+  "hosting": {
+    "public": "OffGridCabin/wwwroot",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      { "run": { "serviceId": "offgridcabin", "region": "us-central1" } }
+    ]
+  }
+}

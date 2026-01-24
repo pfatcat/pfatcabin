@@ -194,7 +194,10 @@ public class SolarService
                 }
             }
 
-            _logger.LogError("Failed to obtain Solarman access token: {StatusCode}", response.StatusCode);
+            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+                _logger.LogError("Solarman token 401: check AppId, AppSecret, Email, and that Password is the SHA-256 hash of your account password (plaintext returns 401).");
+            else
+                _logger.LogError("Failed to obtain Solarman access token: {StatusCode}", response.StatusCode);
             return null;
         }
         catch (Exception ex)

@@ -9,7 +9,7 @@
     "AppId": "your_solarman_app_id_here",
     "AppSecret": "your_solarman_app_secret_here",
     "Email": "your_solarman_email_here",
-    "Password": "your_solarman_password_hash_here",
+    "Password": "sha256_hash_of_your_solarman_password",
     "DeviceSerialNumber": "your_device_serial_number_here",
     "TokenUrl": "https://globalapi.solarmanpv.com/account/v1.0/token",
     "CurrentDataUrl": "https://globalapi.solarmanpv.com/device/v1.0/currentData"

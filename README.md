@@ -1,6 +1,6 @@
 # Off-Grid Cabin Monitoring Application
 
-A .NET 9 Blazor WebAssembly application for monitoring off-grid cabin environmental and solar power system data.
+A .NET 9 Blazor Server application for monitoring off-grid cabin environmental and solar power system data.
 
 ## Features
 
@@ -35,7 +35,7 @@ A .NET 9 Blazor WebAssembly application for monitoring off-grid cabin environmen
 
 ## Technology Stack
 
-- **.NET 9.0** - Latest .NET framework
+- **.NET 9.0** - .NET framework
 - **Blazor WebAssembly** - Client-side web application framework
 - **Bootstrap 5** - Responsive CSS framework
 - **Bootstrap Icons** - Icon library
@@ -107,6 +107,119 @@ Add these to your deployment environment:
 
 - `WEATHER_API_KEY`: Your weather service API key
 - `SOLAR_API_KEY`: Your solar system API key
+
+## Deploy to Firebase (Add to Home Screen on iPhone)
+
+The app runs as **Blazor Server** with API proxy controllers, so it is deployed to **Google Cloud Run** with **Firebase Hosting** in front. This gives you an HTTPS URL you can open on your iPhone and use **Share → Add to Home Screen** for an app-like experience.
+
+### Prerequisites
+
+- [Google Cloud SDK (gcloud)](https://cloud.google.com/sdk/docs/install)
+- [Firebase CLI](https://firebase.google.com/docs/cli): `npm install -g firebase-tools`
+- A Google account
+- **Firebase Blaze (pay-as-you-go) plan** — Cloud Run rewrites are not available on the free Spark plan. Blaze requires a billing account; Cloud Run’s free tier often keeps small apps at $0.
+
+### One-time setup
+
+1. **Create or pick a Google Cloud project**
+
+   ```bash
+   gcloud projects create YOUR_PROJECT_ID
+   # or use existing: gcloud config set project YOUR_PROJECT_ID
+   ```
+
+2. **Enable APIs**
+
+   ```bash
+   gcloud services enable run.googleapis.com artifactregistry.googleapis.com firebase.googleapis.com cloudbuild.googleapis.com
+   ```
+
+3. **Grant IAM roles to the build service account** (required for `gcloud run deploy --source`)
+
+   Cloud Run source deploys use the **Compute Engine default service account** for Cloud Build. It needs **Cloud Run Builder** and **Storage** (for the source zip in the `run-sources-*` bucket). Run:
+
+   ```bash
+   # Replace pfatcabin with your project ID. Use your project number from:
+   #   gcloud projects describe pfatcabin --format="value(projectNumber)"
+   # The Compute Engine default SA is: PROJECT_NUMBER-compute@developer.gserviceaccount.com
+
+   gcloud projects add-iam-policy-binding pfatcabin --member="serviceAccount:837594674370-compute@developer.gserviceaccount.com" --role="roles/run.builder"
+   gcloud projects add-iam-policy-binding pfatcabin --member="serviceAccount:837594674370-compute@developer.gserviceaccount.com" --role="roles/storage.objectAdmin"
+   ```
+
+4. **Log in and set project**
+
+   ```bash
+   gcloud auth login
+   gcloud auth application-default login
+   firebase login
+   firebase use YOUR_PROJECT_ID
+   ```
+
+   If you haven’t linked Firebase to the project, run `firebase init` once and choose “Use an existing project” → your project, then `firebase use YOUR_PROJECT_ID`.
+
+### Deploy
+
+1. **Deploy the app to Cloud Run** (from repo root)
+
+   We use a two-step build so the **Dockerfile** (and .NET 9 SDK) is used. `gcloud run deploy --source` uses a .NET 8 buildpack that does not support .NET 9.
+
+   ```bash
+   cd OffGridCabin
+
+   # Ensure Artifact Registry repo exists (ignore "already exists" if it does)
+   gcloud artifacts repositories create cloud-run-source-deploy --repository-format=docker --location=us-central1
+
+   gcloud builds submit --tag us-central1-docker.pkg.dev/pfatcabin/cloud-run-source-deploy/offgridcabin:latest .
+   gcloud run deploy offgridcabin --image us-central1-docker.pkg.dev/pfatcabin/cloud-run-source-deploy/offgridcabin:latest --region us-central1 --allow-unauthenticated
+   ```
+
+2. **Set your API keys and config via env vars**
+
+   Use `--set-env-vars` or [Cloud Run env/secret config](https://cloud.google.com/run/docs/configuring/environment-variables). Use `__` for nested keys (from `appconfig.example.json`). Replace the `YOUR_...` placeholders with your real values, then run:
+
+   ```bash
+   gcloud run services update offgridcabin --region us-central1 --set-env-vars \
+     "WeatherConfig__ApiKey=YOUR_AMBIENT_API_KEY" \
+     "WeatherConfig__ApplicationKey=YOUR_AMBIENT_APPLICATION_KEY" \
+     "WeatherConfig__BaseUrl=https://rt.ambientweather.net/v1/devices" \
+     "WeatherConfig__TargetMacAddress=YOUR_DEVICE_MAC" \
+     "SolarConfig__AppId=YOUR_SOLARMAN_APP_ID" \
+     "SolarConfig__AppSecret=YOUR_SOLARMAN_APP_SECRET" \
+     "SolarConfig__Email=YOUR_SOLARMAN_EMAIL" \
+     "SolarConfig__Password=YOUR_SOLARMAN_PASSWORD" \
+     "SolarConfig__DeviceSerialNumber=YOUR_DEVICE_SERIAL" \
+     "SolarConfig__TokenUrl=https://globalapi.solarmanpv.com/account/v1.0/token" \
+     "SolarConfig__CurrentDataUrl=https://globalapi.solarmanpv.com/device/v1.0/currentData"
+   ```
+
+   On one line (PowerShell or when the backslash continuation is not supported):
+
+   ```bash
+   gcloud run services update offgridcabin --region us-central1 --set-env-vars "WeatherConfig__ApiKey=YOUR_AMBIENT_API_KEY","WeatherConfig__ApplicationKey=YOUR_AMBIENT_APPLICATION_KEY","WeatherConfig__BaseUrl=https://rt.ambientweather.net/v1/devices","WeatherConfig__TargetMacAddress=YOUR_DEVICE_MAC","SolarConfig__AppId=YOUR_SOLARMAN_APP_ID","SolarConfig__AppSecret=YOUR_SOLARMAN_APP_SECRET","SolarConfig__Email=YOUR_SOLARMAN_EMAIL","SolarConfig__Password=YOUR_SOLARMAN_PASSWORD","SolarConfig__DeviceSerialNumber=YOUR_DEVICE_SERIAL","SolarConfig__TokenUrl=https://globalapi.solarmanpv.com/account/v1.0/token","SolarConfig__CurrentDataUrl=https://globalapi.solarmanpv.com/device/v1.0/currentData"
+   ```
+
+   You can omit `BaseUrl`, `TokenUrl`, and `CurrentDataUrl` if you want to keep the defaults from `appconfig.example.json`. The container copies `appconfig.example.json` as `appconfig.json`; env vars override those placeholders (the app loads env vars after the JSON so Cloud Run values win).
+
+   **Solarman password**: must be the **SHA-256 hash** of your Solarman account password (plaintext will return 401). Generate it:
+   - **PowerShell**: `[BitConverter]::ToString([System.Security.Cryptography.SHA256]::Create().ComputeHash([System.Text.Encoding]::UTF8.GetBytes("YourPassword"))).Replace("-","").ToLower()`
+   - **Bash**: `echo -n "YourPassword" | sha256sum | cut -c1-64`
+
+3. **Deploy Firebase Hosting** (from repo root)
+
+   ```bash
+   cd ..
+   firebase deploy
+   ```
+
+   Your site will be at `https://YOUR_PROJECT_ID.web.app` (or the Hosting URL shown).
+
+### Add to Home Screen on iPhone
+
+1. Open the Firebase Hosting URL in **Safari** (e.g. `https://YOUR_PROJECT_ID.web.app`).
+2. Tap **Share** (square with arrow).
+3. Choose **Add to Home Screen**.
+4. Name it and tap **Add**. The app will open in full-screen without the browser chrome.
 
 ## Future Enhancements
 
