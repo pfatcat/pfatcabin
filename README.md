@@ -90,7 +90,7 @@ OffGridCabin/
    dotnet run
    ```
 
-4. Open your browser to the URL shown in the terminal (typically `https://localhost:5001`)
+4. Open **http://localhost:8080** in your browser (the app binds to `0.0.0.0:8080` for Docker/Cloud Run; use `localhost` when running locally)
 
 ## Configuration
 
@@ -220,6 +220,14 @@ The app runs as **Blazor Server** with API proxy controllers, so it is deployed 
 2. Tap **Share** (square with arrow).
 3. Choose **Add to Home Screen**.
 4. Name it and tap **Add**. The app will open in full-screen without the browser chrome.
+
+
+
+#### BUILD
+ gcloud builds submit --tag us-central1-docker.pkg.dev/pfatcabin/cloud-run-source-deploy/offgridcabin:latest .
+
+### DEPLOY
+gcloud run deploy offgridcabin --image us-central1-docker.pkg.dev/pfatcabin/cloud-run-source-deploy/offgridcabin:latest --region us-central1 --allow-unauthenticated  
 
 ## Future Enhancements
 
