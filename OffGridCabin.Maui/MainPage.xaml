@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:blazor="clr-namespace:OffGridCabin.Maui.Components"
+             x:Class="OffGridCabin.Maui.MainPage"
+             Title="Cabin">
+    <BlazorWebView HostPage="index.html" x:Name="blazorWebView">
+        <BlazorWebView.RootComponents>
+            <RootComponent Selector="#app" ComponentType="{x:Type blazor:App}" />
+        </BlazorWebView.RootComponents>
+    </BlazorWebView>
+</ContentPage>

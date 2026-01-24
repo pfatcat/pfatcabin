@@ -1,0 +1,23 @@
+@using OffGridCabin.Models
+
+<div class="status-indicator d-flex align-items-center">
+    <div class="status-dot me-2 @GetStatusClass()"></div>
+    <span class="status-text">@GetStatusText()</span>
+    @if (ShowLastUpdate) { <small class="text-muted ms-2">(@GetLastUpdateText())</small> }
+</div>
+
+@code {
+    [Parameter] public WeatherData? WeatherData { get; set; }
+    [Parameter] public SolarData? SolarData { get; set; }
+    [Parameter] public bool ShowLastUpdate { get; set; } = true;
+    private string GetStatusClass() => (WeatherData?.IsDataValid == true && SolarData?.IsDataValid == true) ? "status-online" : (WeatherData?.IsDataValid == true || SolarData?.IsDataValid == true) ? "status-partial" : "status-offline";
+    private string GetStatusText() => (WeatherData?.IsDataValid == true && SolarData?.IsDataValid == true) ? "All Systems Online" : (WeatherData?.IsDataValid == true || SolarData?.IsDataValid == true) ? "Partial Data Available" : "Systems Offline";
+    private string GetLastUpdateText()
+    {
+        var w = WeatherData?.LastUpdated; var s = SolarData?.LastUpdated;
+        var m = (w.HasValue && s.HasValue) ? (w > s ? w : s) : w ?? s;
+        if (!m.HasValue) return "Never";
+        var e = DateTime.Now - m.Value;
+        return e.TotalMinutes < 1 ? "Just now" : e.TotalMinutes < 60 ? $"{(int)e.TotalMinutes}m ago" : $"{(int)e.TotalHours}h ago";
+    }
+}
