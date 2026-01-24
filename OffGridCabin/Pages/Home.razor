@@ -1,4 +1,4 @@
-﻿@page "/"
+@page "/"
 @using OffGridCabin.Models
 @using OffGridCabin.Services
 @using OffGridCabin.Components
@@ -90,6 +90,9 @@
         </div>
         <div class="col-lg-3 col-md-6">
             <SolarCard Data="@_solarData" Title="Solar Power" IsBattery="false" />
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <UsageCard Data="@_solarData" Title="Load / Usage" />
         </div>
     </div>
 

@@ -93,6 +93,9 @@ public class SolarService
                     var pvPower = GetValueFromDataList(dataList, "DP1"); // DC Power PV1
                     var dailyPvGeneration = GetValueFromDataList(dataList, "PVDE"); // Daily PV Power Generation
                     var batteryStatus = GetBatteryStatusFromSoC(batterySoC);
+                    var acVoltage = GetValueFromDataList(dataList, "AV1"); // AC Voltage R/U/A
+                    var loadCurrent = GetValueFromDataList(dataList, "AC1"); // AC Current R/U/A
+                    var dailyLoadConsumption = GetValueFromDataList(dataList, "Etdy_use1"); // Daily Consumption
 
                     var solarData = new SolarData
                     {
@@ -100,6 +103,10 @@ public class SolarService
                         PowerGeneration = pvPower,
                         DailyEnergy = dailyPvGeneration,
                         BatteryStatus = batteryStatus,
+                        AcOutputVoltage = acVoltage,
+                        LoadCurrent = loadCurrent,
+                        LoadPower = acVoltage * loadCurrent,
+                        DailyLoadConsumption = dailyLoadConsumption,
                         LastUpdated = DateTimeOffset.FromUnixTimeSeconds(collectionTime).UtcDateTime,
                         IsDataValid = true
                     };
