@@ -1,5 +1,6 @@
 # Sensitive configuration files
 OffGridCabin/appconfig.json
+OffGridCabin/update_vars.txt
 
 # Build results
 [Dd]ebug/

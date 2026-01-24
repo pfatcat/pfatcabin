@@ -107,8 +107,11 @@ public class WeatherService
             }
             else
             {
-                _logger.LogError("Ambient Weather API returned {StatusCode}: {ReasonPhrase}", 
-                    response.StatusCode, response.ReasonPhrase);
+                if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+                    _logger.LogError("Ambient Weather API 401: check ApiKey and ApplicationKey in WeatherConfig.");
+                else
+                    _logger.LogError("Ambient Weather API returned {StatusCode}: {ReasonPhrase}", 
+                        response.StatusCode, response.ReasonPhrase);
                 
                 return new WeatherData
                 {

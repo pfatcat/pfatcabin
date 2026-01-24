@@ -1,0 +1,14 @@
+{
+  "name": "Off-Grid Cabin Monitor",
+  "short_name": "Cabin Monitor",
+  "description": "Monitor off-grid cabin temperature and solar data",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1a1a2e",
+  "theme_color": "#1a1a2e",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-192.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
