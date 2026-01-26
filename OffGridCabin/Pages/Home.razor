@@ -136,24 +136,36 @@
 
         try
         {
-            // Try to get cached data first
-            _weatherData = CacheService.GetCachedWeatherData();
-            _solarData = CacheService.GetCachedSolarData();
+            // Always fetch fresh data (fetch in parallel)
+            var weatherTask = WeatherService.GetWeatherDataAsync();
+            var solarTask = SolarService.GetSolarDataAsync();
 
-            // If no cached data or cache is stale, fetch new data
-            if (_weatherData == null || _solarData == null)
+            // Wait for both to complete in parallel, then get results
+            await Task.WhenAll(weatherTask, solarTask);
+            var newWeatherData = weatherTask.Result;
+            var newSolarData = solarTask.Result;
+
+            // Use new data if valid, otherwise fall back to cached data
+            if (newWeatherData?.IsDataValid == true)
             {
-                var weatherTask = WeatherService.GetWeatherDataAsync();
-                var solarTask = SolarService.GetSolarDataAsync();
+                CacheService.CacheWeatherData(newWeatherData);
+                _weatherData = newWeatherData;
+            }
+            else
+            {
+                // Fall back to cached data if available, otherwise use error state
+                _weatherData = CacheService.GetCachedWeatherData() ?? newWeatherData;
+            }
 
-                await Task.WhenAll(weatherTask, solarTask);
-
-                _weatherData = await weatherTask;
-                _solarData = await solarTask;
-
-                // Cache the new data
-                CacheService.CacheWeatherData(_weatherData);
-                CacheService.CacheSolarData(_solarData);
+            if (newSolarData?.IsDataValid == true)
+            {
+                CacheService.CacheSolarData(newSolarData);
+                _solarData = newSolarData;
+            }
+            else
+            {
+                // Fall back to cached data if available, otherwise use error state
+                _solarData = CacheService.GetCachedSolarData() ?? newSolarData;
             }
 
             // Convert temperature units if needed

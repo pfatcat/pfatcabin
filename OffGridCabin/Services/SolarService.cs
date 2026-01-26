@@ -37,7 +37,10 @@ public class SolarService
             {
                 IsDataValid = false,
                 ErrorMessage = "Data unavailable - API connection failed",
-                LastUpdated = DateTime.Now
+                LastUpdated = DateTime.Now,
+                LoadPower = 0,
+                LoadCurrent = 0,
+                DailyLoadConsumption = 0
             };
         }
     }
@@ -54,7 +57,10 @@ public class SolarService
                 {
                     IsDataValid = false,
                     ErrorMessage = "Data unavailable - Authentication failed",
-                    LastUpdated = DateTime.Now
+                    LastUpdated = DateTime.Now,
+                    LoadPower = 0,
+                    LoadCurrent = 0,
+                    DailyLoadConsumption = 0
                 };
             }
 
@@ -96,6 +102,25 @@ public class SolarService
                     var acVoltage = GetValueFromDataList(dataList, "AV1"); // AC Voltage R/U/A
                     var loadCurrent = GetValueFromDataList(dataList, "AC1"); // AC Current R/U/A
                     var dailyLoadConsumption = GetValueFromDataList(dataList, "Etdy_use1"); // Daily Consumption
+                    
+                    // Try to get direct load power from API, fall back to calculation if not available
+                    var calculatedLoadPower = acVoltage * loadCurrent;
+                    double loadPower;
+                    
+                    if (HasKeyInDataList(dataList, "LOAD_POWER_LOC"))
+                    {
+                        // Field exists in API, use it (even if 0, as that's a valid reading)
+                        loadPower = GetValueFromDataList(dataList, "LOAD_POWER_LOC");
+                        _logger.LogInformation("Using direct LOAD_POWER_LOC: {LoadPower}W (calculated: {Calculated}W, AV1: {Voltage}V, AC1: {Current}A)", 
+                            loadPower, calculatedLoadPower, acVoltage, loadCurrent);
+                    }
+                    else
+                    {
+                        // Field doesn't exist, calculate it
+                        loadPower = calculatedLoadPower;
+                        _logger.LogInformation("LOAD_POWER_LOC not found, using calculated: {LoadPower}W (AV1: {Voltage}V × AC1: {Current}A)", 
+                            calculatedLoadPower, acVoltage, loadCurrent);
+                    }
 
                     var solarData = new SolarData
                     {
@@ -105,7 +130,7 @@ public class SolarService
                         BatteryStatus = batteryStatus,
                         AcOutputVoltage = acVoltage,
                         LoadCurrent = loadCurrent,
-                        LoadPower = acVoltage * loadCurrent,
+                        LoadPower = loadPower,
                         DailyLoadConsumption = dailyLoadConsumption,
                         LastUpdated = DateTimeOffset.FromUnixTimeSeconds(collectionTime).UtcDateTime,
                         IsDataValid = true
@@ -124,7 +149,10 @@ public class SolarService
                     {
                         IsDataValid = false,
                         ErrorMessage = "Data unavailable - Service error",
-                        LastUpdated = DateTime.Now
+                        LastUpdated = DateTime.Now,
+                        LoadPower = 0,
+                        LoadCurrent = 0,
+                        DailyLoadConsumption = 0
                     };
                 }
             }
@@ -137,7 +165,10 @@ public class SolarService
                 {
                     IsDataValid = false,
                     ErrorMessage = "Data unavailable - Server error",
-                    LastUpdated = DateTime.Now
+                    LastUpdated = DateTime.Now,
+                    LoadPower = 0,
+                    LoadCurrent = 0,
+                    DailyLoadConsumption = 0
                 };
             }
         }
@@ -148,7 +179,10 @@ public class SolarService
             {
                 IsDataValid = false,
                 ErrorMessage = "Data unavailable - Connection failed",
-                LastUpdated = DateTime.Now
+                LastUpdated = DateTime.Now,
+                LoadPower = 0,
+                LoadCurrent = 0,
+                DailyLoadConsumption = 0
             };
         }
     }
@@ -232,6 +266,18 @@ public class SolarService
             }
         }
         return 0.0;
+    }
+
+    private bool HasKeyInDataList(JsonElement dataList, string key)
+    {
+        foreach (var item in dataList.EnumerateArray())
+        {
+            if (item.TryGetProperty("key", out var keyProperty) && keyProperty.GetString() == key)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private string GetBatteryStatusFromSoC(double soc)

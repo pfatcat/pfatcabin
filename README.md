@@ -88,6 +88,7 @@ OffGridCabin/
 3. Run the application:
    ```bash
    dotnet run
+   dotnet run --project OffGridCabin
    ```
 
 4. Open **http://localhost:8080** in your browser (the app binds to `0.0.0.0:8080` for Docker/Cloud Run; use `localhost` when running locally)
