@@ -136,16 +136,16 @@
 
         try
         {
-            // Always fetch fresh data to avoid stale values
+            // Always fetch fresh data (fetch in parallel)
             var weatherTask = WeatherService.GetWeatherDataAsync();
             var solarTask = SolarService.GetSolarDataAsync();
 
+            // Wait for both to complete in parallel, then get results
             await Task.WhenAll(weatherTask, solarTask);
+            var newWeatherData = weatherTask.Result;
+            var newSolarData = solarTask.Result;
 
-            var newWeatherData = await weatherTask;
-            var newSolarData = await solarTask;
-
-            // Only cache and use valid data
+            // Use new data if valid, otherwise fall back to cached data
             if (newWeatherData?.IsDataValid == true)
             {
                 CacheService.CacheWeatherData(newWeatherData);
@@ -153,8 +153,8 @@
             }
             else
             {
-                // Don't use cached data when new data is invalid - show error state
-                _weatherData = newWeatherData;
+                // Fall back to cached data if available, otherwise use error state
+                _weatherData = CacheService.GetCachedWeatherData() ?? newWeatherData;
             }
 
             if (newSolarData?.IsDataValid == true)
@@ -164,9 +164,8 @@
             }
             else
             {
-                // Don't use cached data when new data is invalid - show error state
-                // This ensures stale LoadPower values don't persist
-                _solarData = newSolarData;
+                // Fall back to cached data if available, otherwise use error state
+                _solarData = CacheService.GetCachedSolarData() ?? newSolarData;
             }
 
             // Convert temperature units if needed
