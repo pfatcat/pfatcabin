@@ -125,6 +125,7 @@ public class SolarService
                     var solarData = new SolarData
                     {
                         BatteryVoltage = batteryVoltage,
+                        BatterySoC = batterySoC,
                         PowerGeneration = pvPower,
                         DailyEnergy = dailyPvGeneration,
                         BatteryStatus = batteryStatus,
@@ -133,7 +134,18 @@ public class SolarService
                         LoadPower = loadPower,
                         DailyLoadConsumption = dailyLoadConsumption,
                         LastUpdated = DateTimeOffset.FromUnixTimeSeconds(collectionTime).UtcDateTime,
-                        IsDataValid = true
+                        IsDataValid = true,
+                        TimeToEmptyHours = CalculateTimeToEmpty(
+                            batterySoC, 
+                            batteryVoltage, 
+                            pvPower, 
+                            loadPower, 
+                            _config.BatteryCapacityWh, 
+                            _config.EmptyBatteryVoltage,
+                            _config.BatteryEfficiency,
+                            _config.InverterEfficiency,
+                            _config.MinUsableCapacityPercent,
+                            _config.PeukertExponent)
                     };
 
                     _logger.LogInformation("Successfully retrieved solar data - Battery: {BatteryV}V ({SoC}%), PV Power: {PvPower}W, Daily: {Daily}kWh", 
@@ -300,5 +312,90 @@ public class SolarService
             "Critical" => "danger",
             _ => "secondary"
         };
+    }
+
+    /// <summary>
+    /// Calculates the approximate time remaining until battery reaches empty voltage.
+    /// Uses multiple strategies for improved accuracy: SoC-based capacity, efficiency factors, and Peukert effect.
+    /// </summary>
+    /// <param name="batterySoC">Current battery State of Charge percentage (0-100)</param>
+    /// <param name="currentVoltage">Current battery voltage in volts (fallback if SoC unavailable)</param>
+    /// <param name="solarPower">Current solar power generation in watts</param>
+    /// <param name="loadPower">Current AC load power consumption in watts</param>
+    /// <param name="batteryCapacityWh">Total battery capacity in watt-hours</param>
+    /// <param name="emptyVoltage">Voltage considered as empty battery (default 25V)</param>
+    /// <param name="batteryEfficiency">Battery efficiency factor (0-1, default 0.85)</param>
+    /// <param name="inverterEfficiency">Inverter efficiency factor (0-1, default 0.90)</param>
+    /// <param name="minUsableCapacityPercent">Minimum usable capacity percentage (default 20%)</param>
+    /// <param name="peukertExponent">Peukert exponent for discharge rate effect (default 1.2)</param>
+    /// <returns>Time in hours until empty, or null if load is zero or calculation is invalid</returns>
+    public static double? CalculateTimeToEmpty(
+        double batterySoC, 
+        double currentVoltage, 
+        double solarPower, 
+        double loadPower, 
+        double batteryCapacityWh, 
+        double emptyVoltage = 25.0,
+        double batteryEfficiency = 0.85,
+        double inverterEfficiency = 0.90,
+        double minUsableCapacityPercent = 20.0,
+        double peukertExponent = 1.2)
+    {
+        // Only calculate if there's a meaningful load (at least 1W)
+        if (loadPower <= 0)
+        {
+            return null; // No load, cannot estimate
+        }
+
+        // Determine current capacity percentage - prefer SoC if available (>0), otherwise use voltage
+        double currentCapacityPercent;
+        if (batterySoC > 0)
+        {
+            // Use SoC from API (most accurate)
+            currentCapacityPercent = Math.Clamp(batterySoC / 100.0, 0.0, 1.0);
+        }
+        else
+        {
+            // Fallback to voltage-based estimation
+            const double vMin = 24.9;
+            const double vMax = 31.9;
+            var clampedVoltage = Math.Clamp(currentVoltage, vMin, vMax);
+            currentCapacityPercent = (clampedVoltage - vMin) / (vMax - vMin);
+        }
+
+        // Calculate minimum usable capacity (depth of discharge limit)
+        var minUsableCapacity = minUsableCapacityPercent / 100.0;
+        var usableCapacityPercent = Math.Max(0, currentCapacityPercent - minUsableCapacity);
+
+        // If no usable capacity remaining, return 0
+        if (usableCapacityPercent <= 0)
+        {
+            return 0.0;
+        }
+
+        // Calculate remaining usable energy in watt-hours
+        var remainingEnergyWh = usableCapacityPercent * batteryCapacityWh * batteryEfficiency;
+
+        // Convert AC load power to DC battery power (accounting for inverter efficiency)
+        var batteryLoadPower = loadPower / inverterEfficiency;
+
+        // Apply Peukert effect for high discharge rates
+        // Peukert effect: Higher discharge rates reduce effective capacity
+        // Calculate C-rate (discharge rate relative to battery capacity)
+        var cRate = batteryLoadPower / batteryCapacityWh;
+        
+        // Apply Peukert correction if discharge rate is significant (>0.1C)
+        double effectiveCapacityWh = remainingEnergyWh;
+        if (cRate > 0.1)
+        {
+            // Peukert formula: Effective capacity = Nominal capacity / (C-rate ^ (Peukert - 1))
+            var peukertFactor = Math.Pow(cRate, peukertExponent - 1.0);
+            effectiveCapacityWh = remainingEnergyWh / peukertFactor;
+        }
+
+        // Calculate time to empty based on effective battery load power
+        var timeToEmptyHours = effectiveCapacityWh / batteryLoadPower;
+
+        return timeToEmptyHours;
     }
 }

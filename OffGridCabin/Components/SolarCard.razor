@@ -26,6 +26,9 @@
                         <div class="battery-voltage @GetBatteryPercentageClass()">
                             @Data.BatteryVoltage.ToString("F2")V <span class="small">(@GetBatteryPercentage()%)</span>
                         </div>
+                        <div class="time-to-empty text-muted mt-2">
+                            <small>@FormatTimeToEmpty()</small>
+                        </div>
                         <div class="battery-status mt-2">
                             <span class="badge bg-@GetStatusColor(GetBatteryStatusLabel())">
                                 @GetBatteryStatusLabel()
@@ -129,5 +132,18 @@
     {
         var pct = GetBatteryPercentage();
         return pct > 60 ? "Good" : pct >= 15 ? "Warning" : "Critical";
+    }
+
+    private string FormatTimeToEmpty()
+    {
+        if (Data?.TimeToEmptyHours == null)
+        {
+            return "No load";
+        }
+
+        var hours = (int)Data.TimeToEmptyHours.Value;
+        var minutes = (int)((Data.TimeToEmptyHours.Value - hours) * 60);
+        
+        return $"Time to empty: {hours:D2}:{minutes:D2}";
     }
 }

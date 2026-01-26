@@ -12,6 +12,12 @@
     "Password": "sha256_hash_of_your_solarman_password",
     "DeviceSerialNumber": "your_device_serial_number_here",
     "TokenUrl": "https://globalapi.solarmanpv.com/account/v1.0/token",
-    "CurrentDataUrl": "https://globalapi.solarmanpv.com/device/v1.0/currentData"
+    "CurrentDataUrl": "https://globalapi.solarmanpv.com/device/v1.0/currentData",
+    "BatteryCapacityWh": 4800.0,
+    "EmptyBatteryVoltage": 25.0,
+    "BatteryEfficiency": 0.85,
+    "InverterEfficiency": 0.90,
+    "MinUsableCapacityPercent": 20.0,
+    "PeukertExponent": 1.2
   }
 }

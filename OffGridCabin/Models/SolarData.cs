@@ -3,6 +3,7 @@ namespace OffGridCabin.Models;
 public class SolarData
 {
     public double BatteryVoltage { get; set; }
+    public double BatterySoC { get; set; } // State of Charge percentage (0-100)
     public double PowerGeneration { get; set; } // in Watts
     public double DailyEnergy { get; set; } // in kWh
     public string BatteryStatus { get; set; } = "Unknown"; // Good, Warning, Critical
@@ -13,4 +14,5 @@ public class SolarData
     public DateTime LastUpdated { get; set; }
     public bool IsDataValid { get; set; } = true;
     public string? ErrorMessage { get; set; }
+    public double? TimeToEmptyHours { get; set; } // Hours until battery reaches empty voltage (null if charging or invalid)
 }
