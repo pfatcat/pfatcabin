@@ -37,7 +37,10 @@ public class SolarService
             {
                 IsDataValid = false,
                 ErrorMessage = "Data unavailable - API connection failed",
-                LastUpdated = DateTime.Now
+                LastUpdated = DateTime.Now,
+                LoadPower = 0,
+                LoadCurrent = 0,
+                DailyLoadConsumption = 0
             };
         }
     }
@@ -54,7 +57,10 @@ public class SolarService
                 {
                     IsDataValid = false,
                     ErrorMessage = "Data unavailable - Authentication failed",
-                    LastUpdated = DateTime.Now
+                    LastUpdated = DateTime.Now,
+                    LoadPower = 0,
+                    LoadCurrent = 0,
+                    DailyLoadConsumption = 0
                 };
             }
 
@@ -124,7 +130,10 @@ public class SolarService
                     {
                         IsDataValid = false,
                         ErrorMessage = "Data unavailable - Service error",
-                        LastUpdated = DateTime.Now
+                        LastUpdated = DateTime.Now,
+                        LoadPower = 0,
+                        LoadCurrent = 0,
+                        DailyLoadConsumption = 0
                     };
                 }
             }
@@ -137,7 +146,10 @@ public class SolarService
                 {
                     IsDataValid = false,
                     ErrorMessage = "Data unavailable - Server error",
-                    LastUpdated = DateTime.Now
+                    LastUpdated = DateTime.Now,
+                    LoadPower = 0,
+                    LoadCurrent = 0,
+                    DailyLoadConsumption = 0
                 };
             }
         }
@@ -148,7 +160,10 @@ public class SolarService
             {
                 IsDataValid = false,
                 ErrorMessage = "Data unavailable - Connection failed",
-                LastUpdated = DateTime.Now
+                LastUpdated = DateTime.Now,
+                LoadPower = 0,
+                LoadCurrent = 0,
+                DailyLoadConsumption = 0
             };
         }
     }

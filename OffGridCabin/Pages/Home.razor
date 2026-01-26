@@ -136,24 +136,37 @@
 
         try
         {
-            // Try to get cached data first
-            _weatherData = CacheService.GetCachedWeatherData();
-            _solarData = CacheService.GetCachedSolarData();
+            // Always fetch fresh data to avoid stale values
+            var weatherTask = WeatherService.GetWeatherDataAsync();
+            var solarTask = SolarService.GetSolarDataAsync();
 
-            // If no cached data or cache is stale, fetch new data
-            if (_weatherData == null || _solarData == null)
+            await Task.WhenAll(weatherTask, solarTask);
+
+            var newWeatherData = await weatherTask;
+            var newSolarData = await solarTask;
+
+            // Only cache and use valid data
+            if (newWeatherData?.IsDataValid == true)
             {
-                var weatherTask = WeatherService.GetWeatherDataAsync();
-                var solarTask = SolarService.GetSolarDataAsync();
+                CacheService.CacheWeatherData(newWeatherData);
+                _weatherData = newWeatherData;
+            }
+            else
+            {
+                // Don't use cached data when new data is invalid - show error state
+                _weatherData = newWeatherData;
+            }
 
-                await Task.WhenAll(weatherTask, solarTask);
-
-                _weatherData = await weatherTask;
-                _solarData = await solarTask;
-
-                // Cache the new data
-                CacheService.CacheWeatherData(_weatherData);
-                CacheService.CacheSolarData(_solarData);
+            if (newSolarData?.IsDataValid == true)
+            {
+                CacheService.CacheSolarData(newSolarData);
+                _solarData = newSolarData;
+            }
+            else
+            {
+                // Don't use cached data when new data is invalid - show error state
+                // This ensures stale LoadPower values don't persist
+                _solarData = newSolarData;
             }
 
             // Convert temperature units if needed

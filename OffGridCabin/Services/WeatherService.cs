@@ -24,19 +24,20 @@ public class WeatherService
         {
             // Try to get real data from Ambient Weather API
             var realData = await GetAmbientWeatherDataAsync();
-            if (realData.IsDataValid)
-            {
-                return realData;
-            }
-
-            // Fallback to simulated data if API fails
-            _logger.LogWarning("Ambient Weather API failed, using simulated data");
-            return await SimulateWeatherDataAsync();
+            return realData; // Return real data or error state, no fallback
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to fetch weather data, falling back to simulation");
-            return await SimulateWeatherDataAsync();
+            _logger.LogError(ex, "Failed to fetch weather data");
+            return new WeatherData
+            {
+                IsDataValid = false,
+                ErrorMessage = "Data unavailable - API connection failed",
+                LastUpdated = DateTime.Now,
+                InsideTemperature = 0.0,
+                OutsideTemperature = 0.0,
+                Humidity = 0.0
+            };
         }
     }
 
@@ -101,7 +102,10 @@ public class WeatherService
                     {
                         IsDataValid = false,
                         ErrorMessage = $"Device {_config.TargetMacAddress} not found",
-                        LastUpdated = DateTime.Now
+                        LastUpdated = DateTime.Now,
+                        InsideTemperature = 0.0,
+                        OutsideTemperature = 0.0,
+                        Humidity = 0.0
                     };
                 }
             }
@@ -117,7 +121,10 @@ public class WeatherService
                 {
                     IsDataValid = false,
                     ErrorMessage = $"API Error: {response.StatusCode}",
-                    LastUpdated = DateTime.Now
+                    LastUpdated = DateTime.Now,
+                    InsideTemperature = 0.0,
+                    OutsideTemperature = 0.0,
+                    Humidity = 0.0
                 };
             }
         }
@@ -128,26 +135,12 @@ public class WeatherService
             {
                 IsDataValid = false,
                 ErrorMessage = "API Connection Failed",
-                LastUpdated = DateTime.Now
+                LastUpdated = DateTime.Now,
+                InsideTemperature = 0.0,
+                OutsideTemperature = 0.0,
+                Humidity = 0.0
             };
         }
     }
 
-    private async Task<WeatherData> SimulateWeatherDataAsync()
-    {
-        // Simulate API delay
-        await Task.Delay(300);
-
-        var random = new Random();
-        return new WeatherData
-        {
-            InsideTemperature = 68 + random.NextDouble() * 8, // 68-76°F
-            OutsideTemperature = 45 + random.NextDouble() * 20, // 45-65°F
-            Humidity = 40 + random.NextDouble() * 30, // 40-70%
-            TemperatureUnit = "F",
-            LastUpdated = DateTime.Now,
-            IsDataValid = true,
-            ErrorMessage = "Using simulated data"
-        };
-    }
 }
